@@ -1,0 +1,175 @@
+# Flight Tracker System - Python Dependencies
+# Production-Grade Requirements File
+#
+# Install with: pip install -r requirements.txt
+#
+# Version: 1.0.0
+# Last Updated: January 2026
+
+# ============================================================================
+# WEB FRAMEWORK
+# ============================================================================
+
+# FastAPI - Modern, fast async web framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0  # ASGI server with all optional dependencies
+
+# Pydantic - Data validation using Python type hints
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# ============================================================================
+# DATABASE
+# ============================================================================
+
+# SQLAlchemy - SQL toolkit and ORM
+sqlalchemy==2.0.23
+sqlalchemy[asyncio]==2.0.23
+
+# asyncpg - Async PostgreSQL driver (best performance)
+asyncpg==0.29.0
+
+# psycopg2 - PostgreSQL adapter (backup driver)
+psycopg2-binary==2.9.9
+
+# GeoAlchemy2 - Geographic SQL toolkit
+geoalchemy2==0.14.1
+
+# Alembic - Database migration tool
+alembic==1.13.0
+
+# ============================================================================
+# CACHING & MESSAGE QUEUE
+# ============================================================================
+
+# Redis - Cache and pub/sub
+redis==5.0.1
+
+# ============================================================================
+# HTTP CLIENTS
+# ============================================================================
+
+# httpx - Async HTTP client (for OpenSky API)
+httpx==0.25.2
+
+# aiohttp - Async HTTP client/server
+aiohttp==3.9.1
+
+# ============================================================================
+# LOGGING & MONITORING
+# ============================================================================
+
+# Prometheus client - Metrics collection
+prometheus-client==0.19.0
+
+# Python-json-logger - Structured JSON logging
+python-json-logger==2.0.7
+
+# ============================================================================
+# SECURITY
+# ============================================================================
+
+# PyJWT - JWT token handling
+pyjwt==2.10.1
+
+# python-multipart - Multipart form data
+python-multipart==0.0.6
+
+# cryptography - Cryptographic recipes
+cryptography==41.0.7
+
+# ============================================================================
+# UTILITIES
+# ============================================================================
+
+# python-dotenv - Load environment variables from .env
+python-dotenv==1.0.0
+
+# APScheduler - Scheduled task execution
+apscheduler==3.10.4
+
+# tenacity - Retry library
+tenacity==8.2.3
+
+# click - CLI utilities
+click==8.1.7
+
+# ============================================================================
+# TESTING
+# ============================================================================
+
+# pytest - Testing framework
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+
+# Factory Boy - Test fixture factory
+factory-boy==3.3.0
+
+# Faker - Generate fake data for testing
+faker==21.0.0
+
+# ============================================================================
+# CODE QUALITY & LINTING
+# ============================================================================
+
+# Black - Code formatter
+black==23.12.0
+
+# isort - Import sorter
+isort==5.13.2
+
+# flake8 - Style guide enforcement
+flake8==6.1.0
+
+# mypy - Static type checker
+mypy==1.7.1
+
+# pylint - Code analysis
+pylint==3.0.3
+
+# ============================================================================
+# DEVELOPMENT
+# ============================================================================
+
+# ipython - Enhanced interactive shell
+ipython==8.18.1
+
+# ipdb - IPython debugger
+ipdb==0.13.13
+
+# ============================================================================
+# OPTIONAL INTEGRATIONS
+# ============================================================================
+
+# Sentry SDK - Error tracking (optional)
+sentry-sdk==1.39.2
+
+# ============================================================================
+# PRODUCTION DEPLOYMENT
+# ============================================================================
+
+# gunicorn - WSGI HTTP Server (alternative to uvicorn)
+gunicorn==21.2.0
+
+# ============================================================================
+# NOTES
+# ============================================================================
+
+# Compatibility Notes:
+# - Python 3.11+
+# - PostgreSQL 15+
+# - Redis 7+
+#
+# Update Instructions:
+# 1. Review breaking changes in CHANGELOG.md for each package
+# 2. Test in development environment first
+# 3. Update requirements.txt
+# 4. Run: pip install --upgrade -r requirements.txt
+# 5. Test all functionality
+# 6. Commit to version control
+#
+# Security Updates:
+# Regular check for security vulnerabilities:
+# pip install safety
+# safety check --file requirements.txt

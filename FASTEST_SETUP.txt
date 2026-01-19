@@ -1,0 +1,187 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    FASTEST DATABASE SETUP - JUST PASTE!                      ║
+║                                                                              ║
+║                 User: chandrans | PostgreSQL: 14.15                         ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+COPY & PASTE THESE COMMANDS ONE AT A TIME
+═════════════════════════════════════════════════════════════════════════════
+
+You are user: chandrans
+Your PostgreSQL user: flights_user (will be created)
+Your database: flights_db (will be created)
+Password: flight_tracker_secure_password_123
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 1: Create the user
+─────────────────────────────────────────────────────────────────────────────
+
+psql postgres -c "CREATE USER flights_user WITH PASSWORD 'flight_tracker_secure_password_123';"
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 2: Grant permissions
+─────────────────────────────────────────────────────────────────────────────
+
+psql postgres -c "ALTER USER flights_user CREATEDB;"
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 3: Create database
+─────────────────────────────────────────────────────────────────────────────
+
+psql postgres -c "CREATE DATABASE flights_db OWNER flights_user;"
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 4: Enable PostGIS
+─────────────────────────────────────────────────────────────────────────────
+
+psql flights_db -U flights_user -c "CREATE EXTENSION postgis;"
+
+Password: flight_tracker_secure_password_123
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 5: Load schema
+─────────────────────────────────────────────────────────────────────────────
+
+cd ~/Downloads/flight-tracker && psql flights_db -U flights_user -f init-db.sql
+
+Password: flight_tracker_secure_password_123
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 6: Verify tables
+─────────────────────────────────────────────────────────────────────────────
+
+psql flights_db -U flights_user -c "\dt"
+
+Password: flight_tracker_secure_password_123
+
+You should see:
+- aircraft
+- flight_states  
+- flight_routes
+- flight_events
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 7: Update .env file
+─────────────────────────────────────────────────────────────────────────────
+
+nano ~/.env
+
+OR (in flight-tracker directory):
+
+nano .env
+
+Then REPLACE the DATABASE_URL line with:
+
+DATABASE_URL=postgresql+asyncpg://flights_user:flight_tracker_secure_password_123@localhost:5432/flights_db
+
+ALSO SET (if not already there):
+
+REDIS_URL=redis://localhost:6379/0
+APP_ENV=development
+DEBUG=true
+LOG_LEVEL=INFO
+
+Save file: Ctrl+X, then Y, then Enter
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 8: Install Python dependencies
+─────────────────────────────────────────────────────────────────────────────
+
+cd ~/Downloads/flight-tracker
+python3 -m venv venv
+source venv/bin/activate
+pip install -r backend_requirements.txt
+
+
+─────────────────────────────────────────────────────────────────────────────
+COMMAND 9: Install Node dependencies
+─────────────────────────────────────────────────────────────────────────────
+
+cd ~/Downloads/flight-tracker/frontend
+npm install
+cd ..
+
+
+═════════════════════════════════════════════════════════════════════════════
+NOW OPEN 2 NEW TERMINAL WINDOWS
+═════════════════════════════════════════════════════════════════════════════
+
+TERMINAL 1 - BACKEND
+─────────────────────────────────────────────────────────────────────────────
+
+cd ~/Downloads/flight-tracker
+source venv/bin/activate
+python -m uvicorn app.main:app --port 8000
+
+Wait for: "Uvicorn running on http://0.0.0.0:8000"
+
+
+TERMINAL 2 - FRONTEND
+─────────────────────────────────────────────────────────────────────────────
+
+cd ~/Downloads/flight-tracker/frontend
+npm run dev
+
+Wait for: "Local: http://localhost:5173/"
+
+
+═════════════════════════════════════════════════════════════════════════════
+OPEN BROWSER
+═════════════════════════════════════════════════════════════════════════════
+
+http://localhost:5173
+
+🎉 YOU SHOULD SEE THE FLIGHT TRACKER GUI WITH REAL-TIME FLIGHTS!
+
+
+═════════════════════════════════════════════════════════════════════════════
+IF SOMETHING FAILS
+═════════════════════════════════════════════════════════════════════════════
+
+❌ "FATAL: Ident authentication failed"
+   → Password in .env doesn't match
+   → Check .env DATABASE_URL password = flight_tracker_secure_password_123
+   → Restart backend
+
+❌ "role flights_user does not exist"
+   → Run COMMAND 1 again
+
+❌ "database flights_db does not exist"
+   → Run COMMAND 3 again
+
+❌ "relation flight_states does not exist"
+   → Run COMMAND 5 again
+
+❌ "psql: could not connect to server"
+   → PostgreSQL not running
+   → Run: brew services start postgresql
+
+❌ "ERROR: permission denied"
+   → Run: psql postgres -c "ALTER USER flights_user CREATEDB;"
+
+
+═════════════════════════════════════════════════════════════════════════════
+DONE! 🚀
+═════════════════════════════════════════════════════════════════════════════
+
+You now have:
+✅ PostgreSQL database: flights_db
+✅ PostgreSQL user: flights_user
+✅ PostGIS enabled
+✅ Schema loaded
+✅ Backend running on port 8000
+✅ Frontend running on port 5173
+✅ Beautiful GUI at http://localhost:5173
+✅ Real-time flight tracking working!
+
+Enjoy! ✈️

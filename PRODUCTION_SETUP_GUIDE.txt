@@ -1,0 +1,959 @@
+"""
+FLIGHT TRACKER SYSTEM - STEP-BY-STEP PRODUCTION SETUP GUIDE
+================================================================
+
+This comprehensive guide provides detailed instructions for setting up,
+configuring, and running the Flight Tracker system in a production
+environment on macOS.
+
+Author: Senior Technology Architect
+Version: 1.0.0
+Date: January 2026
+
+================================================================
+TABLE OF CONTENTS
+================================================================
+
+1. Prerequisites and System Requirements
+2. Complete Installation Process
+3. Configuration and Secrets Management
+4. Database Setup and Verification
+5. Starting the Application
+6. Monitoring and Logging
+7. Troubleshooting
+8. Production Best Practices
+9. Performance Tuning
+10. Disaster Recovery
+
+================================================================
+SECTION 1: PREREQUISITES AND SYSTEM REQUIREMENTS
+================================================================
+
+MINIMUM SYSTEM REQUIREMENTS:
+- macOS 11.0 or later (BigSur or newer)
+- Apple Silicon (M1/M2/M3) or Intel processor
+- 8GB RAM (16GB recommended)
+- 20GB free disk space
+- Stable internet connection
+
+REQUIRED SOFTWARE (will be automatically installed):
+- Xcode Command Line Tools 13.0+
+- Homebrew (package manager)
+- Python 3.11+
+- Node.js 18+
+- PostgreSQL 15 with PostGIS
+- Redis 7+
+- Git
+
+OPTIONAL TOOLS (recommended):
+- Docker Desktop (for containerization)
+- pgAdmin (PostgreSQL GUI)
+- Redis Desktop Manager (Redis GUI)
+- Visual Studio Code (IDE)
+
+================================================================
+SECTION 2: COMPLETE INSTALLATION PROCESS
+================================================================
+
+STEP 1: Download or Clone the Project
+─────────────────────────────────────
+
+# Option A: Clone from Git repository
+git clone <repository-url> flight-tracker
+cd flight-tracker
+
+# Option B: If you have a zip file
+unzip flight-tracker.zip
+cd flight-tracker
+
+Verify the project structure:
+ls -la
+# You should see: backend/, frontend/, install_mac.sh, init-db.sql, etc.
+
+
+STEP 2: Make Installation Script Executable
+─────────────────────────────────────────────
+
+chmod +x install_mac.sh
+
+Verify permissions:
+ls -l install_mac.sh
+# Should show: -rwxr-xr-x (executable)
+
+
+STEP 3: Run the Automated Installation
+───────────────────────────────────────
+
+./install_mac.sh
+
+The script will:
+✓ Check system requirements
+✓ Install system dependencies (PostgreSQL, Redis, etc.)
+✓ Setup Python virtual environment
+✓ Create and configure PostgreSQL database
+✓ Setup Redis
+✓ Install Python and Node.js dependencies
+✓ Initialize database schema
+✓ Create configuration files
+✓ Run health checks
+✓ Create helper scripts
+
+Expected Duration: 15-20 minutes
+
+Watch for:
+- Prompts to enter your password (for sudo operations)
+- OpenSky API credentials (can be skipped initially)
+- PostgreSQL database initialization
+
+
+STEP 4: Verify Installation
+────────────────────────────
+
+After installation completes, verify everything is set up:
+
+# 1. Check Python environment
+source venv/bin/activate
+python --version
+# Should show: Python 3.11.x
+
+# 2. Check PostgreSQL
+pg_isready -h localhost -U flights_user
+# Should show: accepting connections
+
+# 3. Check Redis
+redis-cli ping
+# Should show: PONG
+
+# 4. Check Node.js
+cd frontend && npm --version
+# Should show: npm version
+
+# 5. View created files
+cat .env  # Should show database credentials
+ls -la logs/  # Should show log directory
+
+
+================================================================
+SECTION 3: CONFIGURATION AND SECRETS MANAGEMENT
+================================================================
+
+The installation script automatically creates a .env file with:
+- Database connection strings
+- Redis connection strings
+- API configuration
+
+⚠️  IMPORTANT SECURITY NOTES:
+─────────────────────────────
+
+1. NEVER commit .env to version control
+2. Add .env to .gitignore
+3. Keep database password secure
+4. Use different credentials for production
+
+View current configuration:
+cat .env
+
+To update configuration:
+nano .env  # Edit configuration
+# Press Ctrl+X, Y, Enter to save
+
+Key environment variables:
+
+DATABASE_URL
+  Format: postgresql+asyncpg://user:password@host:5432/dbname
+  Default: Created by installation script
+  Use: PostgreSQL connection string
+
+REDIS_URL
+  Format: redis://host:port/db
+  Default: redis://localhost:6379/0
+  Use: Redis connection string
+
+OPENSKY_USERNAME / OPENSKY_PASSWORD
+  Default: Empty (anonymous mode)
+  Use: Optional credentials for OpenSky API (apply at https://opensky-network.org)
+
+APP_ENV
+  Options: development, staging, production
+  Default: production
+  Use: Sets logging level and features
+
+DEBUG
+  Options: true, false
+  Default: false
+  Use: Enable debug mode (NEVER in production)
+
+LOG_LEVEL
+  Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  Default: INFO
+  Use: Controls logging verbosity
+
+
+================================================================
+SECTION 4: DATABASE SETUP AND VERIFICATION
+================================================================
+
+The installation script automatically:
+✓ Creates PostgreSQL user: flights_user
+✓ Creates database: flights_db
+✓ Enables PostGIS extension
+✓ Loads schema from init-db.sql
+
+VERIFY DATABASE SETUP:
+──────────────────────
+
+# Connect to database
+psql flights_db -U flights_user
+
+# Inside psql prompt, run these commands:
+
+# 1. List tables
+\dt
+# Should show: aircraft, flight_states, flight_routes, flight_events
+
+# 2. Check table structure
+\d flight_states
+# Should show columns: id, icao24, latitude, longitude, etc.
+
+# 3. Verify PostGIS is enabled
+SELECT PostGIS_version();
+# Should return PostGIS version
+
+# 4. Check row count
+SELECT COUNT(*) FROM flight_states;
+# Initially should return: 0
+
+# 5. Exit psql
+\q
+
+
+BACKUP DATABASE:
+────────────────
+
+# Backup entire database
+pg_dump -Fc flights_db > backup_$(date +%Y%m%d_%H%M%S).dump
+
+# Restore from backup
+pg_restore -d flights_db backup_20260118_143022.dump
+
+
+================================================================
+SECTION 5: STARTING THE APPLICATION
+================================================================
+
+The application consists of three main components:
+1. PostgreSQL (database)
+2. Redis (cache & pub/sub)
+3. Backend API (FastAPI)
+4. Frontend (React)
+
+ARCHITECTURE:
+┌─────────────────────────────────────────────┐
+│  Browser (React Frontend on :5173)          │
+└─────────────────────────────────────────────┘
+            ↑↓ HTTP/WebSocket
+┌─────────────────────────────────────────────┐
+│  Backend API (FastAPI on :8000)             │
+│  - REST Endpoints                           │
+│  - WebSocket Server                         │
+└─────────────────────────────────────────────┘
+      ↑↓ SQL     ↑↓ Pub/Sub
+┌──────────────────────────────────────────────┐
+│  PostgreSQL      Redis                       │
+│  (Data)          (Queue, Cache)              │
+└──────────────────────────────────────────────┘
+
+
+STARTING SERVICES:
+──────────────────
+
+METHOD 1: Using Helper Scripts (Recommended)
+─────────────────────────────────────────────
+
+The installation script creates helper scripts in the scripts/ directory.
+
+# 1. Start Backend Service (Terminal 1)
+cd ~/flight-tracker
+./scripts/start_backend.sh
+
+Expected output:
+INFO:     Uvicorn running on http://0.0.0.0:8000
+INFO:     Application startup complete
+
+# 2. Start Frontend Service (Terminal 2)
+cd ~/flight-tracker/frontend
+./scripts/start_frontend.sh
+
+Expected output:
+VITE v4.x.x  ready in xxx ms
+➜  Local:   http://localhost:5173/
+
+# 3. Monitor Logs (Terminal 3)
+./scripts/monitor_logs.sh
+
+
+METHOD 2: Manual Startup
+────────────────────────
+
+Terminal 1 - Backend:
+cd ~/flight-tracker
+source venv/bin/activate
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+Terminal 2 - Frontend:
+cd ~/flight-tracker/frontend
+npm run dev
+
+Terminal 3 - Monitor:
+tail -f ~/flight-tracker/logs/flight-tracker.log
+
+
+METHOD 3: Using launchctl (Background Service)
+──────────────────────────────────────────────
+
+# Load as background service
+launchctl load ~/Library/LaunchAgents/com.flighttracker.backend.plist
+
+# Check service status
+launchctl list | grep flighttracker
+
+# View service logs
+log stream --predicate 'process == "com.flighttracker.backend"' --level debug
+
+# Unload service
+launchctl unload ~/Library/LaunchAgents/com.flighttracker.backend.plist
+
+
+VERIFY SERVICES ARE RUNNING:
+─────────────────────────────
+
+# Check which ports are in use
+lsof -i -P -n | grep LISTEN
+
+# Should see:
+# python ... 0.0.0.0:8000
+# node ...   0.0.0.0:5173
+# postgres   LISTEN
+# redis-server LISTEN
+
+# Test API connectivity
+curl http://localhost:8000/health
+
+Expected response:
+{
+  "status": "healthy",
+  "timestamp": "2026-01-18T14:30:22.123456",
+  "service": "flight-tracker-api",
+  "version": "1.0.0"
+}
+
+# Test readiness
+curl http://localhost:8000/ready
+
+Expected response:
+{
+  "ready": true,
+  "checks": {
+    "database": "healthy",
+    "redis": "healthy",
+    "ingest_service": "running"
+  },
+  "timestamp": "2026-01-18T14:30:22.123456"
+}
+
+
+ACCESS APPLICATIONS:
+────────────────────
+
+Frontend:
+  URL: http://localhost:5173
+  Features: Map view, flight list, real-time updates
+
+Backend API:
+  URL: http://localhost:8000
+  Documentation: http://localhost:8000/api/docs (Swagger UI)
+  ReDoc: http://localhost:8000/api/redoc
+
+Health Endpoints:
+  Health Check: http://localhost:8000/health
+  Readiness: http://localhost:8000/ready
+  Metrics: http://localhost:8000/metrics (Prometheus format)
+
+PostgreSQL:
+  Host: localhost
+  Port: 5432
+  Database: flights_db
+  User: flights_user
+  Command: psql flights_db -U flights_user
+
+Redis:
+  Host: localhost
+  Port: 6379
+  Command: redis-cli
+
+
+================================================================
+SECTION 6: MONITORING AND LOGGING
+================================================================
+
+REAL-TIME LOG MONITORING:
+─────────────────────────
+
+# View application logs
+tail -f logs/flight-tracker.log
+
+# View backend startup logs
+tail -f logs/backend.log
+
+# View error logs
+tail -f logs/backend.error.log
+
+# Follow logs with timestamps
+tail -f logs/flight-tracker.log | sed 's/^/[$(date)]: /'
+
+# Filter logs for specific level
+grep '"level":"ERROR"' logs/flight-tracker.log
+
+# View last 100 lines and follow
+tail -100f logs/flight-tracker.log
+
+# Search for specific text
+grep "flight_appeared" logs/flight-tracker.log | wc -l  # Count new flights
+
+
+MONITORING SYSTEM HEALTH:
+─────────────────────────
+
+# Real-time system monitoring
+htop  # Shows CPU, memory, processes
+
+# Check disk usage
+df -h  # Overall disk space
+du -sh logs/  # Log directory size
+
+# Monitor specific process
+ps aux | grep python  # Backend process
+
+# Check network ports
+netstat -an | grep LISTEN
+
+# View open file descriptors
+lsof -p <PID>  # Replace PID with process ID
+
+
+MONITORING DATABASE:
+────────────────────
+
+# Connect to database
+psql flights_db -U flights_user
+
+# Inside psql, useful commands:
+
+# Check active connections
+SELECT datname, count(*) FROM pg_stat_activity GROUP BY datname;
+
+# Check table sizes
+SELECT schemaname, tablename, pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) 
+FROM pg_tables 
+ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
+
+# Check index usage
+SELECT schemaname, tablename, indexname, idx_scan 
+FROM pg_stat_user_indexes 
+ORDER BY idx_scan DESC;
+
+# View slow queries
+SELECT query, mean_time, calls FROM pg_stat_statements ORDER BY mean_time DESC LIMIT 10;
+
+
+MONITORING REDIS:
+─────────────────
+
+# Connect to Redis CLI
+redis-cli
+
+# Inside redis-cli:
+
+# Check server info
+info
+
+# Monitor memory usage
+info memory
+
+# Check number of keys
+dbsize
+
+# Monitor Redis activity
+monitor
+
+# List all keys
+keys *
+
+
+PROMETHEUS METRICS:
+───────────────────
+
+Access Prometheus metrics endpoint:
+curl http://localhost:8000/metrics
+
+Key metrics to monitor:
+- flight_states_ingested_total (flights being tracked)
+- active_flights_count (currently visible flights)
+- http_request_duration_seconds (API performance)
+- database_query_duration_seconds (database performance)
+- websocket_connections (connected users)
+- redis_operations_total (cache activity)
+
+
+STRUCTURED LOGGING:
+───────────────────
+
+All logs are in JSON format for easy parsing:
+
+{
+  "timestamp": "2026-01-18T14:30:22.123456",
+  "level": "INFO",
+  "logger": "app.services.ingest_service",
+  "message": "Flight ingest service started",
+  "event": "ingest_service_started",
+  "poll_count": 42,
+  "active_flights": 1234
+}
+
+Parse logs with jq:
+tail -f logs/flight-tracker.log | jq '.level, .message'
+
+Filter by level:
+jq 'select(.level=="ERROR")' logs/flight-tracker.log
+
+Count events by type:
+jq -r '.event' logs/flight-tracker.log | sort | uniq -c
+
+
+================================================================
+SECTION 7: TROUBLESHOOTING
+================================================================
+
+COMMON ISSUES AND SOLUTIONS:
+────────────────────────────
+
+ISSUE 1: "Address already in use" on port 8000
+──────────────────────────────────────────────
+Error: Address already in use (:8000)
+
+Solution:
+# Find process using port 8000
+lsof -i :8000
+
+# Kill the process
+kill -9 <PID>
+
+# Or use a different port
+python -m uvicorn app.main:app --port 8001
+
+
+ISSUE 2: PostgreSQL Connection Refused
+───────────────────────────────────────
+Error: could not connect to server: Connection refused
+
+Solution:
+# Check if PostgreSQL is running
+brew services list | grep postgresql
+
+# Start PostgreSQL
+brew services start postgresql@15
+
+# Verify connection
+pg_isready -h localhost
+
+
+ISSUE 3: Redis Connection Timeout
+──────────────────────────────────
+Error: Error: Connection timeout
+
+Solution:
+# Check if Redis is running
+redis-cli ping
+
+# If not, start Redis
+brew services start redis
+
+# Verify Redis connectivity
+redis-cli
+> ping
+PONG
+
+
+ISSUE 4: Python Virtual Environment Not Activating
+───────────────────────────────────────────────────
+Error: command not found: python
+
+Solution:
+# Ensure you're in the project directory
+cd ~/flight-tracker
+
+# Activate virtual environment
+source venv/bin/activate
+
+# Verify activation (should see "venv" in prompt)
+which python  # Should show .../venv/bin/python
+
+
+ISSUE 5: Module Import Errors
+──────────────────────────────
+Error: ModuleNotFoundError: No module named 'fastapi'
+
+Solution:
+# Activate virtual environment
+source venv/bin/activate
+
+# Reinstall dependencies
+pip install -r backend/requirements.txt
+
+# Verify installation
+python -c "import fastapi; print(fastapi.__version__)"
+
+
+ISSUE 6: Database Schema Not Initialized
+─────────────────────────────────────────
+Error: relation "flight_states" does not exist
+
+Solution:
+# Connect to database
+psql flights_db -U flights_user
+
+# Load schema
+\i init-db.sql
+
+# Or from command line
+psql flights_db -U flights_user < init-db.sql
+
+
+ISSUE 7: Frontend Not Connecting to Backend
+────────────────────────────────────────────
+Error: Failed to fetch data or WebSocket connection failed
+
+Solution:
+# Verify backend is running
+curl http://localhost:8000/health
+
+# Check CORS configuration in .env
+grep CORS_ORIGINS .env
+
+# Ensure frontend .env is correct
+cat frontend/.env
+# VITE_API_URL should be http://localhost:8000
+
+# Restart both services
+
+
+ISSUE 8: High Memory Usage
+──────────────────────────
+Problem: Application consuming excessive memory
+
+Solution:
+# Monitor memory usage
+top -l 1 | grep -E '^(processes|Mem)'
+
+# Check database connections
+psql flights_db -U flights_user -c "SELECT count(*) FROM pg_stat_activity;"
+
+# Reduce connection pool size in .env
+DATABASE_POOL_SIZE=10
+
+# Restart application
+
+
+ISSUE 9: Slow Database Queries
+───────────────────────────────
+Problem: API endpoints returning slowly
+
+Solution:
+# Enable query logging
+psql flights_db -U flights_user
+ALTER SYSTEM SET log_min_duration_statement = 1000;  -- Log queries > 1 second
+SELECT pg_reload_conf();
+
+# View slow queries in PostgreSQL logs
+tail -f /usr/local/var/log/postgres.log | grep "duration:"
+
+# Create missing indexes
+psql flights_db -U flights_user < init-db.sql
+
+
+DEBUG MODE:
+───────────
+
+Enable debug mode for more verbose logging:
+
+# Option 1: Modify .env
+DEBUG=true
+LOG_LEVEL=DEBUG
+
+# Option 2: Set environment variable
+export DEBUG=true
+export LOG_LEVEL=DEBUG
+
+# Option 3: Run with debug flag
+python -m uvicorn app.main:app --reload --log-level debug
+
+
+================================================================
+SECTION 8: PRODUCTION BEST PRACTICES
+================================================================
+
+SECURITY:
+─────────
+
+1. Change default credentials
+   - PostgreSQL password in .env
+   - OpenSky API credentials (if using)
+
+2. Use strong database passwords
+   - Minimum 12 characters
+   - Mix uppercase, lowercase, numbers, symbols
+
+3. Protect .env file
+   chmod 600 .env
+   echo ".env" >> .gitignore
+
+4. Use HTTPS in production
+   - Configure SSL/TLS certificates
+   - Update CORS_ORIGINS with https URLs
+
+5. Enable authentication/authorization
+   - Implement API key validation
+   - Add JWT tokens for protected endpoints
+
+6. Regular backups
+   - Daily database backups
+   - Encrypted backup storage
+   - Test restore procedures
+
+
+PERFORMANCE:
+────────────
+
+1. Database optimization
+   - Analyze query plans
+   - Create appropriate indexes
+   - Monitor connection pool
+
+2. Caching strategy
+   - Enable Redis caching
+   - Set appropriate TTLs
+   - Monitor cache hit rates
+
+3. Connection pooling
+   - Tune pool size (default: 20)
+   - Monitor connection usage
+   - Increase if needed
+
+4. Worker processes
+   - Run multiple Uvicorn workers
+   - Use process manager (supervisord, systemd)
+   - Monitor worker health
+
+
+MONITORING:
+───────────
+
+1. Set up alerting
+   - CPU > 80%
+   - Memory > 85%
+   - Disk > 90%
+   - API errors > 1%
+   - Database query latency > 1s
+
+2. Regular health checks
+   - /health endpoint
+   - /ready endpoint
+   - Database connectivity
+   - Redis connectivity
+
+3. Log aggregation
+   - Centralize logs (ELK, Datadog, etc.)
+   - Set up log retention policies
+   - Create useful dashboards
+
+
+MAINTENANCE:
+────────────
+
+1. Database maintenance
+   - Run VACUUM ANALYZE monthly
+   - Monitor partition sizes
+   - Archive old data
+
+2. Dependency updates
+   - Review security updates
+   - Test in staging first
+   - Follow semantic versioning
+
+3. Log rotation
+   - Implement log rotation
+   - Compress old logs
+   - Delete after retention period
+
+
+================================================================
+SECTION 9: PERFORMANCE TUNING
+================================================================
+
+DATABASE TUNING:
+────────────────
+
+# Increase shared buffers (for 16GB system)
+psql postgres
+ALTER SYSTEM SET shared_buffers = '4GB';
+ALTER SYSTEM SET work_mem = '10MB';
+ALTER SYSTEM SET maintenance_work_mem = '1GB';
+SELECT pg_reload_conf();
+
+# Analyze query plans
+EXPLAIN ANALYZE SELECT * FROM flight_states WHERE latitude > 40;
+
+# Create indexes on frequently queried columns
+CREATE INDEX idx_flight_time ON flight_states(time_position DESC);
+CREATE INDEX idx_active_flights ON flight_states(on_ground) WHERE on_ground = false;
+
+
+CONNECTION POOLING:
+──────────────────
+
+# In .env, optimize pool settings
+DATABASE_POOL_SIZE=30  # Increase if many concurrent users
+DATABASE_MAX_OVERFLOW=10  # Allow overflow connections
+DATABASE_POOL_RECYCLE=3600  # Recycle after 1 hour
+
+
+REDIS OPTIMIZATION:
+───────────────────
+
+redis-cli
+> CONFIG SET maxmemory 512mb
+> CONFIG SET maxmemory-policy allkeys-lru
+> CONFIG REWRITE  # Save settings
+
+
+API PERFORMANCE:
+────────────────
+
+# In .env
+WORKERS=8  # Increase workers for more concurrent requests
+INGEST_BATCH_SIZE=1000  # Larger batches for database
+WEBSOCKET_BROADCAST_BATCH_SIZE=200  # More flights per update
+
+
+================================================================
+SECTION 10: DISASTER RECOVERY
+================================================================
+
+BACKUP STRATEGY:
+────────────────
+
+Daily Backup Script:
+
+#!/bin/bash
+BACKUP_DIR="/backups/flight-tracker"
+mkdir -p $BACKUP_DIR
+
+# Backup database
+pg_dump -Fc flights_db > $BACKUP_DIR/flights_db_$(date +%Y%m%d_%H%M%S).dump
+
+# Backup configuration
+cp .env $BACKUP_DIR/.env_$(date +%Y%m%d_%H%M%S).backup
+cp init-db.sql $BACKUP_DIR/
+
+# Keep only last 30 days
+find $BACKUP_DIR -name "*.dump" -mtime +30 -delete
+
+
+RESTORE PROCEDURE:
+──────────────────
+
+# 1. Stop the application
+launchctl unload ~/Library/LaunchAgents/com.flighttracker.backend.plist
+
+# 2. Stop services
+brew services stop postgresql@15
+brew services stop redis
+
+# 3. Restore database
+pg_restore -c -d flights_db /backups/flight-tracker/flights_db_20260115_143022.dump
+
+# 4. Verify restore
+psql flights_db -U flights_user -c "SELECT COUNT(*) FROM flight_states;"
+
+# 5. Restart services
+brew services start postgresql@15
+brew services start redis
+
+# 6. Start application
+./scripts/start_backend.sh
+
+
+RECOVERY TESTING:
+─────────────────
+
+Test backup restoration monthly:
+1. Create test database
+2. Restore backup to test database
+3. Verify data integrity
+4. Delete test database
+
+
+MONITORING BACKUP STATUS:
+─────────────────────────
+
+# Check backup age
+ls -lht /backups/flight-tracker/ | head
+
+# Verify backup size
+du -sh /backups/flight-tracker/
+
+# Test backup integrity
+pg_restore --list /backups/flight-tracker/flights_db_20260115_143022.dump | head
+
+
+================================================================
+QUICK REFERENCE COMMANDS
+================================================================
+
+Service Management:
+  Start backend:      ./scripts/start_backend.sh
+  Start frontend:     ./scripts/start_frontend.sh
+  Monitor logs:       ./scripts/monitor_logs.sh
+  Health check:       curl http://localhost:8000/health
+
+Database:
+  Connect:            psql flights_db -U flights_user
+  Backup:             pg_dump -Fc flights_db > backup.dump
+  Restore:            pg_restore -d flights_db backup.dump
+  Tables:             psql flights_db -U flights_user -c "\dt"
+
+Redis:
+  Connect:            redis-cli
+  Monitor:            redis-cli monitor
+  Memory info:        redis-cli info memory
+  Key count:          redis-cli dbsize
+
+Testing:
+  API Docs:           http://localhost:8000/api/docs
+  Health Check:       curl http://localhost:8000/health
+  Readiness:          curl http://localhost:8000/ready
+  Metrics:            curl http://localhost:8000/metrics
+
+
+================================================================
+END OF GUIDE
+================================================================
+
+For additional support:
+- Check logs in logs/ directory
+- Review API documentation at /api/docs
+- Review configuration in .env
+- Consult backend/requirements.txt for dependencies
+
+Questions? Refer to the specific section in this guide.
+"""

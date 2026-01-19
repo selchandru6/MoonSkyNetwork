@@ -1,0 +1,541 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║  🚀 FLIGHT TRACKER - FRONTEND SETUP GUIDE                                   ║
+║                                                                              ║
+║  Complete guide to setup Vue.js frontend with Vite                          ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+═════════════════════════════════════════════════════════════════════════════
+WHAT IS THE FRONTEND?
+═════════════════════════════════════════════════════════════════════════════
+
+The frontend is the user interface that runs in your web browser.
+
+It's built with:
+  ✅ Vue.js 3          - Progressive JavaScript framework
+  ✅ Vite              - Ultra-fast build tool
+  ✅ Vue Router        - Client-side routing (Dashboard, Flights, Map)
+  ✅ Pinia             - State management
+  ✅ Axios             - HTTP client for API calls
+  ✅ Leaflet           - Interactive map library
+  ✅ Chart.js          - Data visualization
+
+
+═════════════════════════════════════════════════════════════════════════════
+QUICK START (One Command):
+═════════════════════════════════════════════════════════════════════════════
+
+In your project folder (where you have organize_files.sh):
+
+  bash setup_frontend.sh
+
+This single script will:
+  ✅ Create complete frontend folder structure
+  ✅ Create all Vue components
+  ✅ Create package.json with dependencies
+  ✅ Create vite.config.js
+  ✅ Create all pages and services
+  ✅ Run npm install
+  ✅ Show you what was created
+
+Time: 2-3 minutes total
+
+
+═════════════════════════════════════════════════════════════════════════════
+STEP-BY-STEP SETUP:
+═════════════════════════════════════════════════════════════════════════════
+
+Prerequisites
+─────────────
+
+1. Node.js installed:
+   node --version         (should show v18 or higher)
+
+   If not installed:
+   brew install node
+
+2. npm installed:
+   npm --version          (should show 9 or higher)
+
+3. Backend running (optional for testing):
+   bash start_backend.sh  (in another terminal)
+
+
+Main Setup
+──────────
+
+1. Run the setup script:
+   bash setup_frontend.sh
+
+   This will:
+   - Create frontend/ folder
+   - Create all necessary files
+   - Install npm dependencies
+   - Show completion message
+
+2. Wait for completion (~2-3 minutes)
+
+3. Run the development server:
+   bash start_frontend.sh
+
+4. Open in browser:
+   http://127.0.0.1:5173
+
+
+═════════════════════════════════════════════════════════════════════════════
+WHAT GETS CREATED:
+═════════════════════════════════════════════════════════════════════════════
+
+After running setup_frontend.sh, you'll have:
+
+frontend/
+├── src/
+│   ├── main.js                  ← Vue app entry point
+│   ├── App.vue                  ← Root component (layout, navbar)
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.vue        ← Shows flight statistics
+│   │   ├── Flights.vue          ← Lists all active flights
+│   │   └── Map.vue              ← Interactive map view
+│   │
+│   ├── components/              ← Reusable components (empty for now)
+│   │
+│   ├── router/
+│   │   └── index.js             ← Route configuration
+│   │
+│   ├── services/
+│   │   └── api.js               ← API communication layer
+│   │
+│   ├── stores/                  ← Pinia stores (state management)
+│   │
+│   └── assets/styles/
+│       └── main.css             ← Global styles
+│
+├── public/
+│   └── favicon.svg              ← Browser tab icon
+│
+├── index.html                   ← HTML entry point
+├── package.json                 ← npm configuration
+├── vite.config.js               ← Vite configuration
+├── node_modules/                ← npm packages (~300MB)
+└── README.md                    ← Frontend README
+
+
+═════════════════════════════════════════════════════════════════════════════
+KEY FILES EXPLAINED:
+═════════════════════════════════════════════════════════════════════════════
+
+src/main.js
+───────────
+Purpose: Vue application entry point
+Creates: Vue app instance, Router, Pinia store, CSS
+
+import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router/index.js'
+
+const app = createApp(App)
+app.use(router).mount('#app')
+
+
+src/App.vue
+───────────
+Purpose: Root Vue component (main layout)
+Contains: Navigation bar, main content area, footer
+
+<template>
+  <nav class="navbar">
+    <!-- Navigation links -->
+  </nav>
+  <main class="main-content">
+    <router-view />  <!-- Page content goes here -->
+  </main>
+</template>
+
+
+src/router/index.js
+───────────────────
+Purpose: Route definitions (what pages exist)
+Defines:
+  / → Dashboard
+  /flights → Flights list
+  /map → Interactive map
+
+const routes = [
+  { path: '/', component: Dashboard },
+  { path: '/flights', component: Flights },
+  { path: '/map', component: Map }
+]
+
+
+src/pages/Dashboard.vue
+───────────────────────
+Purpose: Dashboard page showing statistics
+Displays:
+  - Total active flights
+  - Flights on ground
+  - Flights in air
+
+Fetches data from: Backend API
+
+
+src/pages/Flights.vue
+──────────────────────
+Purpose: Flights list page
+Displays: Table of all active flights
+Shows: ICAO24, Callsign, Country, Altitude, Velocity, Status
+
+
+src/pages/Map.vue
+─────────────────
+Purpose: Interactive map view
+Uses: Leaflet.js library
+Shows: World map with aircraft positions
+
+
+src/services/api.js
+───────────────────
+Purpose: API communication layer
+Contains: axios instance, API functions
+Calls: Backend at http://127.0.0.1:8000
+
+Functions:
+  - getFlightStats()
+  - getActiveFlights()
+
+
+src/assets/styles/main.css
+──────────────────────────
+Purpose: Global CSS styles
+Contains:
+  - CSS variables (colors, spacing)
+  - Base styles (fonts, body)
+  - Component styles
+
+
+═════════════════════════════════════════════════════════════════════════════
+VUE.JS BASICS (Quick Reference):
+═════════════════════════════════════════════════════════════════════════════
+
+Component Structure
+───────────────────
+<template>
+  <!-- HTML markup -->
+</template>
+
+<script setup>
+  // JavaScript logic
+</script>
+
+<style scoped>
+  /* CSS styles (scoped to this component only) */
+</style>
+
+
+Data Binding
+────────────
+{{ variable }}              ← Display variable
+:src="variable"             ← Bind to attribute
+v-if="condition"            ← Conditional rendering
+v-for="item in list"        ← List rendering
+
+
+Event Handling
+──────────────
+@click="method()"           ← Click handler
+@submit="handleSubmit"      ← Form submit
+@change="updateValue"       ← Change handler
+
+
+Component Communication
+───────────────────────
+Props: Pass data down to child
+Emit: Send events up to parent
+Provide/Inject: Global data sharing
+
+
+═════════════════════════════════════════════════════════════════════════════
+RUNNING THE FRONTEND:
+═════════════════════════════════════════════════════════════════════════════
+
+Option 1: Use the script
+──────────────────────
+
+  bash start_frontend.sh
+
+  - Starts Vite dev server
+  - Opens http://127.0.0.1:5173
+  - Auto-refreshes on file changes
+
+
+Option 2: Run manually
+─────────────────────
+
+  cd frontend
+  npm run dev
+
+  - Same as option 1
+  - More verbose output
+
+
+Option 3: Build for production
+──────────────────────────────
+
+  cd frontend
+  npm run build
+
+  - Creates optimized production build
+  - Output: frontend/dist/
+  - Ready to deploy
+
+
+Stopping the frontend
+────────────────────
+
+Method 1: Ctrl+C in the terminal
+Method 2: bash stop_frontend.sh (in another terminal)
+
+
+═════════════════════════════════════════════════════════════════════════════
+DEVELOPMENT WORKFLOW:
+═════════════════════════════════════════════════════════════════════════════
+
+1. Start frontend:
+   bash start_frontend.sh
+
+2. Open browser:
+   http://127.0.0.1:5173
+
+3. Edit file in frontend/src/ (e.g., src/pages/Dashboard.vue)
+
+4. Save file
+
+5. Browser automatically refreshes! (HMR - Hot Module Reload)
+
+6. See your changes instantly
+
+No need to restart the server!
+
+
+═════════════════════════════════════════════════════════════════════════════
+CONNECTING TO BACKEND API:
+═════════════════════════════════════════════════════════════════════════════
+
+The frontend connects to backend at: http://127.0.0.1:8000
+
+Vite automatically proxies /api requests to backend:
+
+vite.config.js:
+  proxy: {
+    '/api': {
+      target: 'http://127.0.0.1:8000',
+      changeOrigin: true
+    }
+  }
+
+This means in your code you can call:
+  fetch('/api/flights')  ← Automatically goes to backend
+
+
+In api.js:
+  const api = axios.create({
+    baseURL: 'http://127.0.0.1:8000'
+  })
+
+
+═════════════════════════════════════════════════════════════════════════════
+COMMON TASKS:
+═════════════════════════════════════════════════════════════════════════════
+
+Add a new page
+──────────────
+
+1. Create frontend/src/pages/MyPage.vue:
+
+   <template>
+     <div class="my-page">
+       <h1>My Page</h1>
+     </div>
+   </template>
+
+   <script setup>
+   // Logic here
+   </script>
+
+   <style scoped>
+   /* Styles */
+   </style>
+
+2. Add to router (frontend/src/router/index.js):
+
+   import MyPage from '../pages/MyPage.vue'
+
+   const routes = [
+     // ... existing routes
+     { path: '/mypage', name: 'MyPage', component: MyPage }
+   ]
+
+3. Add to navbar in App.vue:
+
+   <router-link to="/mypage">My Page</router-link>
+
+
+Fetch data from API
+───────────────────
+
+In any component:
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { getActiveFlights } from '../services/api'
+
+const flights = ref([])
+
+onMounted(async () => {
+  flights.value = await getActiveFlights()
+})
+</script>
+
+<template>
+  <div v-for="flight in flights" :key="flight.id">
+    {{ flight.callsign }}
+  </div>
+</template>
+
+
+Update styles
+─────────────
+
+Global styles: frontend/src/assets/styles/main.css
+Component styles: In <style scoped> section of each .vue file
+
+Changes take effect immediately (HMR)!
+
+
+Add npm package
+───────────────
+
+npm install package-name
+
+Then import in your code:
+  import package from 'package-name'
+
+
+═════════════════════════════════════════════════════════════════════════════
+COMPLETE FLOW (Full Stack):
+═════════════════════════════════════════════════════════════════════════════
+
+1. Start PostgreSQL (if not running):
+   brew services start postgresql
+
+2. Terminal 1 - Setup backend:
+   bash organize_files.sh
+
+3. Terminal 1 - Start backend:
+   bash start_backend.sh
+   ✅ Listen: http://127.0.0.1:8000
+
+4. Terminal 2 - Setup frontend:
+   bash setup_frontend.sh
+
+5. Terminal 2 - Start frontend:
+   bash start_frontend.sh
+   ✅ Listen: http://127.0.0.1:5173
+
+6. Terminal 3 (optional):
+   curl http://127.0.0.1:8000/health
+   (Test backend)
+
+7. Browser:
+   Open http://127.0.0.1:5173
+   ✅ See Flight Tracker UI!
+
+8. You're done! 🎉
+   Full stack Flight Tracker running!
+
+
+═════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING:
+═════════════════════════════════════════════════════════════════════════════
+
+Port 5173 already in use
+────────────────────────
+
+Error: EADDRINUSE: address already in use :::5173
+
+Kill the process:
+  lsof -ti:5173 | xargs kill -9
+
+Then start again:
+  bash start_frontend.sh
+
+
+Frontend can't connect to backend
+─────────────────────────────────
+
+Check:
+1. Is backend running? (http://127.0.0.1:8000/health)
+2. Is there a CORS error? (Check browser console)
+3. Does .env have correct backend URL?
+
+
+npm install fails
+─────────────────
+
+Try:
+  npm cache clean --force
+  rm -rf node_modules
+  npm install
+
+
+Frontend not updating when I change files
+──────────────────────────────────────────
+
+1. Make sure Vite dev server is running
+2. Check the terminal output for errors
+3. Try refreshing browser manually (Cmd+R)
+4. Restart Vite dev server
+
+
+Module not found errors
+───────────────────────
+
+Check:
+1. Import path is correct: ../services/api.js (not ../services/api)
+2. File exists in correct location
+3. No typos in file names
+
+
+═════════════════════════════════════════════════════════════════════════════
+DEPLOYMENT:
+═════════════════════════════════════════════════════════════════════════════
+
+When ready to deploy to production:
+
+1. Build the frontend:
+   npm run build
+
+2. This creates frontend/dist/ with optimized files
+
+3. Upload dist/ contents to web server
+
+4. Update backend API URL in production config
+
+5. Point your domain to the web server
+
+
+═════════════════════════════════════════════════════════════════════════════
+NEXT STEPS:
+═════════════════════════════════════════════════════════════════════════════
+
+1. Run setup_frontend.sh
+2. Run start_frontend.sh
+3. Open browser to http://127.0.0.1:5173
+4. Explore the dashboard, flights, and map!
+5. Start modifying pages and components
+6. Build something amazing! 🚀
+
+
+═════════════════════════════════════════════════════════════════════════════

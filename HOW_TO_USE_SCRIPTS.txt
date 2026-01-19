@@ -1,0 +1,344 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║        🚀 FLIGHT TRACKER - SHELL SCRIPTS GUIDE                              ║
+║                                                                              ║
+║  4 Scripts to organize files and start/stop the application                 ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+═════════════════════════════════════════════════════════════════════════════
+SCRIPTS CREATED:
+═════════════════════════════════════════════════════════════════════════════
+
+1. organize_files.sh     → Organize files into proper folder structure
+2. start_backend.sh      → Start the FastAPI backend server
+3. stop_backend.sh       → Stop the FastAPI backend server
+4. start_frontend.sh     → Start the Vue.js frontend server
+5. stop_frontend.sh      → Stop the Vue.js frontend server
+
+
+═════════════════════════════════════════════════════════════════════════════
+QUICK START (5 minutes):
+═════════════════════════════════════════════════════════════════════════════
+
+Terminal 1: Organize files and start backend
+
+  bash organize_files.sh          # Organize files (1-2 minutes)
+  bash start_backend.sh           # Start backend (runs forever until stopped)
+
+Terminal 2: Start frontend (if you have frontend files)
+
+  bash start_frontend.sh          # Start frontend (runs forever until stopped)
+
+
+═════════════════════════════════════════════════════════════════════════════
+DETAILED GUIDE:
+═════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Organize Files (ONE TIME ONLY)
+──────────────────────────────────────
+
+In Terminal, in your project folder:
+
+  bash organize_files.sh
+
+What it does:
+  ✅ Creates backend/app/ folder structure
+  ✅ Creates backend/app/utils/ and backend/app/services/
+  ✅ Fixes pyjwt==2.8.1 to pyjwt==2.10.1
+  ✅ Moves backend_app_main.py → backend/app/main.py
+  ✅ Moves backend_app_config.py → backend/app/config.py
+  ✅ Moves backend_app_utils_logger.py → backend/app/utils/logger.py
+  ✅ Moves backend_services_ingest_service.py → backend/app/services/ingest_service.py
+  ✅ Moves backend_requirements.txt → backend/backend_requirements.txt
+
+Expected output:
+  ✅ All done! Folder structure organized correctly!
+  
+Next steps shown in the output.
+
+Time: 1-2 minutes
+
+
+STEP 2: Start Backend (In Terminal 1)
+──────────────────────────────────────
+
+After organize_files.sh completes:
+
+  bash start_backend.sh
+
+What it does:
+  ✅ Activates Python virtual environment (venv)
+  ✅ Installs Python dependencies from backend_requirements.txt
+  ✅ Checks PostgreSQL is running
+  ✅ Creates .env file if missing
+  ✅ Starts FastAPI server on port 8000
+
+Expected output:
+  Uvicorn running on http://127.0.0.1:8000
+  Application startup complete
+
+Access:
+  🌐 API: http://127.0.0.1:8000
+  📚 Docs: http://127.0.0.1:8000/docs
+  🔍 ReDoc: http://127.0.0.1:8000/redoc
+  ❤️  Health: http://127.0.0.1:8000/health
+
+Keep running (do NOT close this terminal)
+
+Time: 2-3 minutes to start, then runs indefinitely
+
+
+STEP 3: Start Frontend (In Terminal 2 - If you have frontend files)
+────────────────────────────────────────────────────────────────
+
+Open a NEW terminal and run:
+
+  bash start_frontend.sh
+
+What it does:
+  ✅ Checks Node.js and npm are installed
+  ✅ Installs npm dependencies (npm install)
+  ✅ Starts Vite development server on port 5173
+
+Expected output:
+  VITE vX.X.X  ready in XXX ms
+  ➜  Local:   http://127.0.0.1:5173/
+
+Access:
+  🌐 Frontend: http://127.0.0.1:5173
+
+Keep running (do NOT close this terminal)
+
+Note: You don't have frontend files yet. You can skip this step.
+
+Time: 1-2 minutes to start, then runs indefinitely
+
+
+═════════════════════════════════════════════════════════════════════════════
+STOPPING THE APPLICATION:
+═════════════════════════════════════════════════════════════════════════════
+
+To stop Backend (Terminal 1):
+
+  Method 1: Ctrl+C in the terminal where backend is running
+  Method 2: In another terminal: bash stop_backend.sh
+
+To stop Frontend (Terminal 2):
+
+  Method 1: Ctrl+C in the terminal where frontend is running
+  Method 2: In another terminal: bash stop_frontend.sh
+
+Or to stop everything:
+
+  Ctrl+C in both terminals
+
+
+═════════════════════════════════════════════════════════════════════════════
+SYSTEM SETUP:
+═════════════════════════════════════════════════════════════════════════════
+
+Before running scripts, make sure:
+
+1. PostgreSQL is running:
+   brew services start postgresql
+
+2. Python 3 installed:
+   python3 --version
+
+3. Node.js installed (for frontend only):
+   node --version
+
+4. Make scripts executable:
+   chmod +x *.sh
+   (Already done if you downloaded them)
+
+5. You're in the right folder:
+   pwd should show your project folder
+   ls should show: backend/, organize_files.sh, start_backend.sh, etc.
+
+
+═════════════════════════════════════════════════════════════════════════════
+FOLDER STRUCTURE (After organize_files.sh):
+═════════════════════════════════════════════════════════════════════════════
+
+parent/
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── utils/
+│   │   │   ├── __init__.py
+│   │   │   └── logger.py
+│   │   └── services/
+│   │       ├── __init__.py
+│   │       └── ingest_service.py
+│   └── backend_requirements.txt
+│
+├── frontend/                    ← You don't have this yet
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+├── venv/                        ← Created automatically
+│   └── (virtual environment)
+│
+├── .env                         ← Created automatically
+├── organize_files.sh            ← Run once to organize
+├── start_backend.sh             ← Run to start backend
+├── stop_backend.sh              ← Run to stop backend
+├── start_frontend.sh            ← Run to start frontend
+└── stop_frontend.sh             ← Run to stop frontend
+
+
+═════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING:
+═════════════════════════════════════════════════════════════════════════════
+
+Problem: organize_files.sh says "backend_requirements.txt not found"
+Solution: Make sure you're in the correct folder (with all the backend_app_*.py files)
+
+Problem: start_backend.sh fails with "backend folder not found"
+Solution: Run organize_files.sh first to create the backend folder
+
+Problem: "PostgreSQL is not running"
+Solution: Run in Terminal: brew services start postgresql
+
+Problem: Port 8000 already in use
+Solution: Kill the process: lsof -ti:8000 | xargs kill -9
+
+Problem: Port 5173 already in use
+Solution: Kill the process: lsof -ti:5173 | xargs kill -9
+
+Problem: "module app.main not found"
+Solution: Make sure backend/app/main.py exists
+         Check: ls -la backend/app/main.py
+
+Problem: "Cannot activate venv"
+Solution: Create new venv: python3 -m venv venv
+         Then try start_backend.sh again
+
+
+═════════════════════════════════════════════════════════════════════════════
+WHAT EACH SCRIPT DOES (Details):
+═════════════════════════════════════════════════════════════════════════════
+
+organize_files.sh
+─────────────────
+Purpose: Organize flat file structure into proper nested folders
+Runs: Once (you run it manually)
+Time: 1-2 minutes
+Output: ✅ All done! Folder structure organized correctly!
+Next: Run start_backend.sh
+
+
+start_backend.sh
+────────────────
+Purpose: Start the FastAPI backend server
+Runs: Every time you want to start the backend
+Time: 2-3 minutes to start, then runs forever (until you Ctrl+C)
+Includes:
+  - Activates Python venv
+  - Installs dependencies
+  - Checks PostgreSQL
+  - Creates .env if needed
+  - Starts server on port 8000
+Keep running: YES - This terminal stays open with the server running
+Stop: Ctrl+C in the terminal
+
+
+stop_backend.sh
+───────────────
+Purpose: Stop the FastAPI backend server
+Runs: When you want to stop the backend (without using Ctrl+C)
+Time: Instant (1-2 seconds)
+Stop method: Finds the process and kills it gracefully
+Can be run: In any terminal (doesn't need to be the same one that started it)
+
+
+start_frontend.sh
+──────────────────
+Purpose: Start the Vue.js frontend development server
+Runs: Every time you want to start the frontend
+Time: 1-2 minutes to start, then runs forever (until you Ctrl+C)
+Includes:
+  - Checks Node.js and npm
+  - Installs npm dependencies
+  - Starts Vite dev server on port 5173
+Requires: frontend/ folder with package.json
+Keep running: YES - This terminal stays open with the server running
+Stop: Ctrl+C in the terminal
+
+
+stop_frontend.sh
+─────────────────
+Purpose: Stop the Vue.js frontend server
+Runs: When you want to stop the frontend (without using Ctrl+C)
+Time: Instant (1-2 seconds)
+Stop method: Finds the process on port 5173 and kills it gracefully
+Can be run: In any terminal
+
+
+═════════════════════════════════════════════════════════════════════════════
+TYPICAL USAGE (Daily):
+═════════════════════════════════════════════════════════════════════════════
+
+Day 1 (Setup):
+  bash organize_files.sh          # 1-2 minutes, one time only
+
+Every day (Development):
+
+  Terminal 1:
+    bash start_backend.sh         # Starts backend (keep running)
+
+  Terminal 2:
+    bash start_frontend.sh        # Starts frontend (keep running)
+
+  Terminal 3 (optional):
+    Test the API with curl:
+      curl http://127.0.0.1:8000/health
+
+To stop everything:
+  Terminal 1: Ctrl+C
+  Terminal 2: Ctrl+C
+
+Or to stop without closing terminals:
+  bash stop_backend.sh
+  bash stop_frontend.sh
+
+
+═════════════════════════════════════════════════════════════════════════════
+QUICK REFERENCE:
+═════════════════════════════════════════════════════════════════════════════
+
+# First time setup
+bash organize_files.sh
+
+# Start everything
+bash start_backend.sh   # Terminal 1 - keep open
+bash start_frontend.sh  # Terminal 2 - keep open
+
+# Stop everything
+bash stop_backend.sh    # In another terminal (or Ctrl+C in Terminal 1)
+bash stop_frontend.sh   # In another terminal (or Ctrl+C in Terminal 2)
+
+# Check if running
+curl http://127.0.0.1:8000/health       # Backend
+curl http://127.0.0.1:5173/             # Frontend
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+📝 Notes:
+
+- All scripts have colors for easy reading
+- Scripts check prerequisites before running
+- Scripts create necessary files automatically (.env, venv, node_modules)
+- All scripts have detailed error messages if something goes wrong
+- Ctrl+C is the most common way to stop servers
+- Each terminal window should run only one server
+
+═════════════════════════════════════════════════════════════════════════════
